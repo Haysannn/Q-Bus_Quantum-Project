@@ -1,9 +1,9 @@
-"""Random-search baseline for Q-Bus without replacement."""
+"""Randomized classical baseline for the Q-Bus line-cover problem."""
 
-import importlib.util
 import random
 from itertools import combinations
 from pathlib import Path
+import importlib.util
 
 
 def _load_brute_force():
@@ -20,46 +20,38 @@ serves_all = _brute_force.serves_all
 
 
 def build_pairs(lines):
-    """Build one canonical copy of every distinct unordered pair."""
-    return list(combinations([str(line) for line in lines], 2))
+    """Return all unordered line pairs in input order."""
+    return list(combinations(list(lines), 2))
 
 
 def random_search(line_table=None, places=None, seed=None):
-    """Search one random permutation and return ``(valid_pair, checks)``."""
-    if line_table is None:
-        line_table = load_line_table()
-    if places is None:
-        places = list(line_table.columns)
-
-    lines = list(line_table.index) if hasattr(line_table, "index") else list(line_table.keys())
-    pairs = build_pairs(lines)
-    rng = random.Random(seed)
-    rng.shuffle(pairs)
+    """Shuffle all pairs and return the first valid pair and check count."""
+    table, requested_places = _brute_force._resolve_inputs(line_table, places)
+    pairs = build_pairs(table.index)
+    random.Random(seed).shuffle(pairs)
 
     for checks, pair in enumerate(pairs, start=1):
-        if serves_all(pair, line_table, places):
+        if _brute_force.serves_all(pair, table, requested_places):
             return pair, checks
     return None, len(pairs)
 
 
 def run_random_search_trials(line_table=None, places=None, runs=1000, seed=42):
-    """Run independent seeded trials and summarize checks."""
-    if line_table is None:
-        line_table = load_line_table()
-    if places is None:
-        places = list(line_table.columns)
+    """Run independent seeded trials and summarize the number of checks."""
+    if runs < 0:
+        raise ValueError("runs must be non-negative")
 
-    rng = random.Random(seed)
-    check_counts = []
-    for _ in range(runs):
-        trial_seed = rng.randrange(0, 2**63)
-        _, checks = random_search(line_table, places, seed=trial_seed)
-        check_counts.append(checks)
-
+    table, requested_places = _brute_force._resolve_inputs(line_table, places)
+    master = random.Random(seed)
+    checks = [
+        random_search(table, requested_places, seed=master.randrange(2**63))
+        [1]
+        for _ in range(runs)
+    ]
     return {
         "runs": runs,
-        "check_counts": check_counts,
-        "average_checks": sum(check_counts) / runs if runs else 0.0,
-        "minimum_checks": min(check_counts) if check_counts else None,
-        "maximum_checks": max(check_counts) if check_counts else None,
+        "checks": checks,
+        "minimum_checks": min(checks) if checks else None,
+        "maximum_checks": max(checks) if checks else None,
+        "average_checks": sum(checks) / len(checks) if checks else None,
     }
