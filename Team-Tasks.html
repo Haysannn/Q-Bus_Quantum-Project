@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Q-Bus Team Tasks</title>
+<style>
+:root{--bg:#f5f7f6;--card:#fff;--ink:#17231f;--mut:#56645f;--line:#d5deda;--acc:#0b6b50;--soft:#e2f1eb;--warn:#8a4b00;--wbg:#fff1dc;--q:#5a3fb0;--w:#b0433f}
+@media(prefers-color-scheme:dark){:root{--bg:#121816;--card:#1b2320;--ink:#e6eeea;--mut:#9fb0a9;--line:#33403b;--acc:#5fd0a8;--soft:#1d3a30;--warn:#ffc27a;--wbg:#3a2a12;--q:#b3a0f5;--w:#f09a94}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+main{max-width:1020px;margin:auto;padding:28px 16px 80px}
+h1{font-size:2rem;line-height:1.15;margin:0 0 6px}
+h2{font-size:1.4rem;margin:52px 0 8px}
+h3{font-size:1rem;margin:0 0 4px}
+p{margin:6px 0 12px;max-width:72ch}
+.mut{color:var(--mut)}
+nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin:16px 0}
+a{color:var(--acc)}
+code{font:.9em Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+.warn{background:var(--wbg);border:1px solid var(--warn);border-radius:8px;padding:12px 16px;margin:16px 0}
+.warn b{color:var(--warn)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--card);font-size:.95rem}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+select,button{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+button{background:var(--acc);border-color:var(--acc);color:var(--bg);cursor:pointer;font-weight:600}
+:focus-visible{outline:3px solid var(--q);outline-offset:2px}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0 6px}
+.flow a{background:var(--card);border:2px solid var(--c);border-radius:8px;padding:8px;text-decoration:none;color:var(--ink);font-size:.85rem;line-height:1.3}
+.flow b{display:block;color:var(--c);font-size:1.05rem}
+.join{border:2px solid var(--ink);border-radius:8px;padding:10px;text-align:center;font-weight:600;background:var(--card)}
+.down{text-align:center;color:var(--mut);margin:4px 0}
+@media(max-width:760px){.flow{grid-template-columns:repeat(2,1fr)}}
+details.task{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:12px 0;border-left:8px solid var(--c)}
+details.task>summary{cursor:pointer;padding:14px 16px;font-size:1.1rem;font-weight:600}
+summary .mut{font-weight:400;font-size:.9rem}
+.body{padding:0 16px 16px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;margin:12px 0}
+@media(max-width:700px){.pair{grid-template-columns:1fr}}
+.body h3{color:var(--acc);margin-top:8px}
+ul,ol{margin:4px 0;padding-left:22px}
+li{margin:3px 0}
+.chk{list-style:none;padding:0}
+.chk label{display:flex;gap:8px;align-items:flex-start;padding:3px 0}
+.chk input{margin-top:6px;flex:none}
+.build{--c:var(--q)}.show{--c:var(--acc)}.web{--c:var(--w)}
+pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font:.9em/1.5 Consolas,monospace}
+.slides{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:12px}
+.s{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column}
+.s .pic{flex:1;border:2px dashed var(--line);border-radius:6px;min-height:82px;display:grid;place-items:center;text-align:center;padding:8px;font-size:.9rem;margin:6px 0}
+.s small{color:var(--mut)}
+@media print{details.task{break-inside:avoid}button,nav{display:none}}
+</style>
+</head>
+<body><main>
+
+<h1>Q-Bus: pick a task and start</h1>
+<p class="mut">Grover's search for the fewest Phnom Penh bus lines. Lecturer: Ms. HENG Sovanmonynuth.<br>Members: Eang Haysan, Kong Visal, Hong Layeang, Soun Sokhunmony.</p>
+<nav><a href="#pick">Pick tasks</a><a href="#locked">Locked values</a><a href="#tasks">Task cards</a><a href="#join">Join day</a><a href="#diagrams">Diagrams</a><a href="#slides">Slides</a><a href="#scope">Scope</a></nav>
+
+<div class="warn"><b>Read first: the course AI policy.</b> AI may not write most of the code, design the circuit or noise test, create images, or interpret results. So this guide says what to make and how to check it. <b>You make the code, diagrams and conclusions.</b> Full rules: <code>reference/AI Usage Policy 2026 - Quantum Computing.pdf</code>.</div>
+
+<h2 id="pick">1. Pick your tasks</h2>
+<p>Take <b>two to four each</b>, depending on size. All ten can start today, in any order. Each has its own file or Canva design, so nobody edits another person's work.</p>
+<div class="flow" id="flow"></div>
+<div class="down">&#9660; everything meets once &#9660;</div>
+<div class="join">Join day: connect the parts, run for real, rehearse</div>
+<div class="scroll" style="margin-top:18px"><table><thead><tr><th>Task</th><th>Size</th><th>Where</th><th>Hand in</th><th>Who</th></tr></thead><tbody id="board"></tbody></table></div>
+<p style="margin-top:10px"><button id="copy">Copy picks for the group chat</button> <span id="msg" class="mut" role="status"></span></p>
+<p class="mut">Picks and ticks save only in your own browser, so post them in the group chat.</p>
+<p><b>A fair split:</b> T3 + T8, T4 + T10, T5 + T1 + T2 + T9, T6 + T7. The hardest task (T3) gets the lightest partner, and T1, T2 and T9 are small and share the same method. <b>Finish preset 1 first; the website comes after.</b> Everyone must still be able to explain the whole circuit.</p>
+
+<h2 id="locked">2. Locked values: why nobody waits</h2>
+<p>Normally Grover waits for the oracle, and the oracle waits for the table. These values let everyone start now. <b>Do not change one alone; tell the whole group.</b></p>
+<div class="scroll"><table>
+<tr><th>Rule</th><td>A line serves a place if it has a stop <b>400 m or less</b> away, in a straight line. The stop's name does not matter.</td></tr>
+<tr><th>Choice</th><td>2 different lines out of 8, so 28 pairs.</td></tr>
+<tr><th>Expected valid pairs (preset 1)</th><td><b>1 + 5B</b>, <b>2 + 5B</b>, <b>4 + 5B</b>. These come from an earlier check with AI help; T1 and T2 must confirm them.</td></tr>
+<tr><th>Start state</th><td>Hadamard on 6 qubits: 64 codes. Each pair appears in both orders, so 6 of the 64 are right.</td></tr>
+<tr><th>Qubits</th><td>12. <code>q0-q2</code> = first line, <code>q3-q5</code> = second line (<code>q0</code> and <code>q3</code> are the right-most bit of each code). <code>q6-q11</code> = oracle work space, starting and ending at 0. Measure only <code>q0-q5</code>.</td></tr>
+<tr><th>Shots and seed</th><td>1,000 shots, seed 42.</td></tr>
+</table></div>
+<h3 style="margin-top:16px">Line codes and table (preset 1)</h3>
+<div class="scroll"><table><thead><tr><th>Code</th><th>Line</th><th>Calmette Hospital</th><th>Central Market</th><th>ITC</th></tr></thead><tbody>
+<tr><td><code>000</code></td><td>1</td><td>Yes</td><td>Yes</td><td></td></tr>
+<tr><td><code>001</code></td><td>2</td><td>Yes</td><td>Yes</td><td></td></tr>
+<tr><td><code>010</code></td><td>3</td><td></td><td>Yes</td><td></td></tr>
+<tr><td><code>011</code></td><td>4</td><td>Yes</td><td>Yes</td><td></td></tr>
+<tr><td><code>100</code></td><td>5B</td><td></td><td></td><td>Yes</td></tr>
+<tr><td><code>101</code></td><td>8</td><td>Yes</td><td></td><td></td></tr>
+<tr><td><code>110</code></td><td>12</td><td></td><td>Yes</td><td></td></tr>
+<tr><td><code>111</code></td><td>13</td><td>Yes</td><td></td><td></td></tr>
+</tbody></table></div>
+<p><b>The six right answers as Qiskit prints them:</b> <code>100000</code> <code>000100</code> <code>100001</code> <code>001100</code> <code>100011</code> <code>011100</code>. Qiskit prints <code>q5</code> first and <code>q0</code> last, so the left three digits are the second line.</p>
+<h3 style="margin-top:16px">The four presets</h3>
+<p>Preset 1 is the main case. All four use the same 8 lines, 28 pairs, 400 m rule, 12 qubits and 2 repeats. T9 must confirm the expected pairs.</p>
+<div class="scroll"><table><thead><tr><th>Preset</th><th>Places</th><th>Expected valid pairs</th></tr></thead><tbody>
+<tr><td><b>1 (main)</b></td><td>Calmette Hospital, Central Market, ITC</td><td>1 + 5B, 2 + 5B, 4 + 5B</td></tr>
+<tr><td><b>2</b></td><td>Calmette Hospital, Central Market, Aeon Mall</td><td>1 + 5B, 2 + 5B, 4 + 5B</td></tr>
+<tr><td><b>3</b></td><td>Ang Duong Hospital, Soriya Mall, Aeon Mall</td><td>3 + 5B, 4 + 5B, 12 + 5B</td></tr>
+<tr><td><b>4</b></td><td>Kantha Bopha IV Children's Hospital, Central Market, Vanda Institute</td><td>2 + 5B, 3 + 5B, 4 + 5B</td></tr>
+</tbody></table></div>
+<h3 style="margin-top:16px">Website data format</h3>
+<p>The notebooks save one block like this per preset in <code>website/data/results.json</code>. Replace every <code>null</code> and empty list with a real result.</p>
+<pre>[
+  {
+    "preset": 1,
+    "places": ["Calmette Hospital", "Central Market", "ITC"],
+    "lines_per_place": [[], [], []],
+    "valid_pairs": [],
+    "checks": { "brute_force": null, "random_search": null, "grover": null },
+    "success": { "ideal": null, "noisy": null },
+    "counts": {}
+  }
+]</pre>
+
+<h2 id="tasks">3. Task cards</h2>
+<p>Purple tasks build the project. Green tasks present it. Red tasks make the website. Use Google Colab for code, as in the course labs, and add a short Markdown explanation after each code block.</p>
+<div id="cards"></div>
+
+<h2 id="join">4. Join day: the only shared step</h2>
+<p>Meet once, when T1 to T5 and T9 pass their own checks and T10 works with sample numbers. Do these in order.</p>
+<ol>
+<li><b>Confirm the data.</b> T1's table and T2's three pairs must match section 2. If not, fix that before touching the circuit.</li>
+<li><b>Connect the oracle.</b> Replace T4's practice oracle with T3's real one. The 2-repeat result should stay close to 100%.</li>
+<li><b>Run the noise test.</b> T5 replaces the practice circuit with the real one and reruns.</li>
+<li><b>Run presets 2 to 4.</b> Only after preset 1 works. Give T9's tables to T3's oracle, rerun, and save all four presets in <code>results.json</code>.</li>
+<li><b>Update the website.</b> T10 replaces the sample file, checks every preset and publishes the page.</li>
+<li><b>Fill in results.</b> T6 and T7 replace every grey "RESULT" box. Agree together what the results mean.</li>
+<li><b>Finish.</b> Everyone completes the AI statement, rehearses with a timer, and saves the slides as PDF.</li>
+</ol>
+
+<h2 id="diagrams">5. Diagrams to make</h2>
+<p>Draw these yourselves, because the AI policy does not allow AI-made images. D1 to D7 can be made today.</p>
+<div class="scroll"><table><thead><tr><th>#</th><th>Diagram</th><th>What it shows</th><th>Make it with</th><th>By</th></tr></thead><tbody>
+<tr><td>D1</td><td><b>Bus map</b> (your opening picture)</td><td>The 3 places, a 400 m circle around each, nearby stops coloured by line</td><td>Canva over a map, or a Colab plot</td><td>T6</td></tr>
+<tr><td>D2</td><td><b>Line table grid</b></td><td>8 lines by 3 places, filled square = served. People see that no row is full</td><td>Canva table</td><td>T6</td></tr>
+<tr><td>D3</td><td><b>28 pairs grid</b></td><td>Every pair as a small square, 3 of them green</td><td>Canva</td><td>T6</td></tr>
+<tr><td>D4</td><td><b>Activity diagram</b></td><td>Bus data &rarr; line table &rarr; brute force and Grover &rarr; same answer? &rarr; noise test &rarr; report. "No" goes back to fix the circuit</td><td>draw.io</td><td>T6</td></tr>
+<tr><td>D5</td><td><b>Grover in four blocks</b></td><td>The lecturer's pattern: State Preparation &rarr; Oracle &rarr; Diffuser &rarr; Measurement. A loop marked "x 2" around the middle two</td><td>draw.io</td><td>T6</td></tr>
+<tr><td>D6</td><td><b>12-qubit strip</b></td><td>12 circles: 3 first line, 3 second line, 6 work space</td><td>Canva</td><td>T6</td></tr>
+<tr><td>D7</td><td><b>Website sketch</b></td><td>Preset buttons at the top, then places, valid pairs and charts</td><td>Paper or Canva</td><td>T10</td></tr>
+<tr><td>R1</td><td>Real circuit drawing</td><td>The team's circuit, with barriers between blocks</td><td>Qiskit <code>draw("mpl")</code></td><td>T3, T4</td></tr>
+<tr><td>R2</td><td>Success by repeats</td><td>Line for 0 to 5 repeats: rises, peaks at 2, falls</td><td>Colab</td><td>T4</td></tr>
+<tr><td>R3</td><td>Checks needed</td><td>Three bars: brute force, random search, Grover</td><td>Colab</td><td>T2</td></tr>
+<tr><td>R4</td><td>Ideal and noisy histograms</td><td>Two charts side by side, same scale</td><td>Qiskit <code>plot_histogram</code></td><td>T5</td></tr>
+<tr><td>R5</td><td>Optimization levels 0 to 3</td><td>Two-qubit gates per level, with success per level in a separate chart</td><td>Colab</td><td>T5</td></tr>
+<tr><td>R6</td><td>Website screenshot</td><td>The finished page with one preset selected</td><td>Browser</td><td>T10</td></tr>
+</tbody></table></div>
+
+<h2 id="slides">6. Slide plan: one picture and one sentence each</h2>
+<p>This follows the lecturer's order: introduction, methodology, noise and mitigation, results, demo, references. The grey sentence is the idea to say; write your own words.</p>
+<div class="slides" id="slidegrid"></div>
+
+<h2 id="scope">7. Stay in scope</h2>
+<div class="scroll"><table><thead><tr><th>Do</th><th>Course source</th><th>Do not add</th></tr></thead><tbody>
+<tr><td>Grover with Hadamard start, oracle, diffuser</td><td>Chapter 4</td><td>BBHT, special start states, 18 qubits</td></tr>
+<tr><td>Phase flip with phase kickback</td><td>Chapter 3</td><td>QAOA, VQE</td></tr>
+<tr><td>Eight-step development process</td><td>Chapters 3 and 4</td><td>Extra lines or new rules</td></tr>
+<tr><td>One-page website with four presets and saved results</td><td>Our own demo; confirm with the lecturer</td><td>Live map, custom places, login, or running Qiskit on the website</td></tr>
+<tr><td>Ideal and fake device, fidelity, levels 0 to 3</td><td>Chapter 5</td><td>ZNE, PEC, error correction</td></tr>
+<tr><td>Say "fewer checks"</td><td>Chapter 4</td><td>"Faster", or "quantum advantage"</td></tr>
+</tbody></table></div>
+<p><b>Admit these limits:</b> the stop data is from 2018; 400 m is a straight line; it is a simulation; and at this size a classical computer solves it instantly.</p>
+
+</main>
+<script>
+const M=["Eang Haysan","Kong Visal","Hong Layeang","Soun Sokhunmony"];
+const T=[
+{id:"T1",k:"build",n:"Line table",size:"Small",where:"Colab",out:"work/T1-line-table/T1_line_table.ipynb",
+why:"Every other result depends on which line serves which place. This turns real bus data into the yes/no table the oracle uses.",
+start:["<code>data/bus_stop_en/</code>: the real stops from Open Development Cambodia","<code>data/places.csv</code>: the three places"],
+steps:["Upload all six <code>bus_stop_en</code> files to Colab and load the <code>.shp</code> file.","Read the line from <code>category</code>. Merge 4, 4A and 4C into Line 4.","Keep only the eight candidate lines.","For each line and place, find the distance to the nearest stop.","Mark Yes if it is 400 m or less."],
+expect:["856 stops load.","Your table matches section 2: 5 lines reach Calmette, 5 reach Central Market, only 5B reaches ITC."],
+look:["<b>Line 3 is about 409 m from ITC.</b> It must be No. Recheck the ITC point on a map, because a few metres would change the answer.","Keep 5A and 5B apart. Only 5B is a candidate.","Coordinates are already in metres (UTM 48N). Do not mix them with latitude and longitude."],
+check:["856 stops loaded","All 24 cells match section 2","I checked the three place points on a map","I wrote down the data source and year"]},
+{id:"T2",k:"build",n:"Brute force and random search",size:"Small",where:"Colab",out:"work/T2-classical-search/T2_classical.ipynb",
+why:"Brute force gives the true answer, so we know whether Grover is right. Random search is the fair opponent to compare against.",
+start:["<code>data/locked_line_table.csv</code>. Do not wait for T1."],
+steps:["Test every single line (8 checks).","Test every pair (28 checks) and list the valid ones.","Random search: shuffle the 28 pairs and count checks until one works.","Repeat 1,000 times with seed 42 and take the average.","Draw chart R3."],
+expect:["No single line works, so 2 is the fewest.","3 valid pairs out of 28.","Random search averages close to 7.25 checks: (28 + 1) / (3 + 1)."],
+look:["1 + 5B and 5B + 1 are the same pair here. Count it once.","Random search must not retry a pair in the same run, or the average becomes about 9.3.","Grover counts as 2 oracle calls plus 1 final check. Use the same wording everywhere."],
+check:["0 of 8 single lines work","Exactly 3 of 28 pairs work","Average is between 6.8 and 7.7","Chart R3 saved"]},
+{id:"T3",k:"build",n:"Oracle",size:"Large",where:"Colab",out:"work/T3-oracle/T3_oracle.ipynb",
+why:"The oracle is our own contribution and the heart of the project. It recognises a valid pair without being told which pairs are valid.",
+start:["Section 2: line codes and table","<code>reference/</code>: Chapter 3 (phase kickback) and Chapter 4 (Grover)"],
+steps:["On paper, design how to test one place: does either chosen line serve it?","Build that for <b>ITC only</b> and test it. It is the easiest place.","Add Calmette, then Central Market, testing each time.","Flip the phase only when all three places are served.","Undo all the work so <code>q6-q11</code> return to 0.","Wrap it in a function that takes a line table and returns a 12-qubit circuit, without measurement. The same function then works for every preset."],
+expect:["All 64 codes tested: 6 get a minus sign, 58 do not.","Measuring straight after the oracle shows no change, because a phase is invisible until the diffuser."],
+look:["<b>Forgetting to undo the work qubits</b> is the most common mistake. Grover then fails with no error message.","Both lines may serve the same place. That must count as served, not cancel out.","Do not type the three answers into the oracle. It should know the table only, or it is cheating.","AI may explain an error or your own code, but may not design this."],
+check:["Exactly the six codes in section 2 are flipped","q6-q11 are 0 for every one of the 64 codes","The answers are not written in the oracle","I can explain it aloud in one minute","Circuit drawing saved","The line table is an input, not fixed in the code"]},
+{id:"T4",k:"build",n:"Grover loop",size:"Medium",where:"Colab",out:"work/T4-grover/T4_grover.ipynb",
+why:"The oracle only marks answers invisibly. The diffuser turns those marks into a high chance of measuring a right answer.",
+start:["Section 2: the six right answers","<code>reference/</code>: Chapter 4, Grover steps","A <b>practice oracle</b>, so you do not wait for T3: flip the sign of the six known codes directly, for example with Qiskit's <code>DiagonalGate</code>. Testing only; it is replaced on Join day."],
+steps:["Put a Hadamard on <code>q0-q5</code>.","Add the practice oracle, then build the diffuser on <code>q0-q5</code>.","Repeat oracle and diffuser 0 to 5 times, 1,000 shots each.","Add up the shots landing on the six right answers.","Draw chart R2. Put barriers between the blocks."],
+expect:["In theory, by repeats: 0 = 9.4%, 1 = 64.6%, <b>2 = 99.98%</b>, 3 = 67.4%, 4 = 11.2%, 5 = 7.7%.","At 2 repeats, six tall bars of about 17% each."],
+look:["More repeats is <b>not</b> better. The fall after 2 is correct.","Wrong bars? Check the qubit order first: Qiskit prints <code>q0</code> last.","Count all six codes, not just one."],
+check:["0 repeats gives about 9.4%","2 repeats gives above 99%","3 repeats is lower than 2","Right answers match section 2","Chart R2 saved"]},
+{id:"T5",k:"build",n:"Noise test",size:"Medium",where:"Colab",out:"work/T5-noise/T5_noise.ipynb",
+why:"Real quantum computers make errors. The lecturer asks for a noise section and score, and Chapter 5 asks us to compare optimization levels.",
+start:["Your Bell-state lab notebook: it already runs a fake device","A <b>practice circuit</b>, so you do not wait for T3 or T4: start with the Bell state, then any simple 12-qubit circuit of your own."],
+steps:["Install <code>qiskit</code>, <code>qiskit-aer</code> and <code>qiskit-ibm-runtime</code>.","Run the circuit on an ideal <code>AerSimulator</code>.","Run it on a noisy simulator based on <code>FakeGuadalupeV2</code> (16 qubits).","Transpile at levels 0, 1, 2 and 3. Record depth, two-qubit gates and success.","Work out fidelity between the ideal and noisy results.","Put the circuit in one variable, so it is easy to replace on Join day."],
+expect:["Practice: the Bell state stays mostly <code>00</code> and <code>11</code>, with a few wrong results.","Real circuit: a clear drop. It is long, so noisy success may fall near <b>9.4%</b>, the same as guessing. That is still a valid result."],
+look:["The name is <code>FakeGuadalupeV2</code>, with V2. FakePerth has only 7 qubits, so it is too small.","Transpiling does not remove noise. It uses fewer gates, so there is less noise.","Slow? Test with 100 shots first.","Ideal and noisy runs need the same circuit, shots and seed.","Never hide a bad noisy result."],
+check:["Bell state works, ideal and noisy","All four levels recorded","Same shots and seed used everywhere","Success is compared with the 9.4% guess level","Charts R4 and R5 work on the practice circuit"]},
+{id:"T6",k:"show",n:"Diagrams and slides",size:"Medium",where:"Canva, draw.io",out:"Canva link + PDF in slides/",
+why:"The lecturer wants visuals over text, and submission is a Canva link plus a PDF. The PDF is final.",
+start:["Section 5: diagrams D1 to D6","Section 6: the slide plan","<code>Project_Proposal_Q-Bus.pdf</code>"],
+steps:["Draw D1 to D6.","Make one Canva design and lay out the slides.","Put a grey box labelled \"RESULT R1\" to \"R6\" wherever a result will go.","Share the link as view-only, so nobody edits by accident."],
+expect:["About 15 slides, one picture each, under 20 words per slide.","All slides except the results finished before Join day."],
+look:["The old slides are wrong. Do not reuse their numbers: 1 answer, 4 repeats, 98%, 14.5 checks.","Do not use AI images, including Canva's AI tools.","Use the same colour for the same bus line everywhere."],
+check:["D1 to D6 drawn by us","No slide is mostly text","Every placeholder is grey and labelled","Readable from the back of a room","Sources shown on slides"]},
+{id:"T7",k:"show",n:"Report",size:"Medium",where:"Word",out:"report/Q-Bus_Report.docx",
+why:"The report is graded and the lecturer gave a template. Following its headings is the safest way to stay on topic.",
+start:["<code>report/Lecturer report template.docx</code>","<code>Project_Proposal_Q-Bus.pdf</code>"],
+steps:["Make a copy of the template. Keep its headings.","Write the introduction and objectives from the proposal.","Write the literature review: Grover, Set Cover, noise.","Write 3.1 Challenge Analysis, 3.2 Architecture, 3.5 Tools.","Leave \"RESULT R1\" to \"R5\" in 3.4."],
+expect:["Parts I, II, 3.1, 3.2 and 3.5 drafted before Join day.","3.4 and Part IV written together on Join day."],
+look:["The template has a Machine Learning section (3.3.2), but we have no ML. <b>Ask the lecturer</b> whether to remove it or use it for the classical baseline.","Fix two proposal phrases: \"many important places\" should be \"every important place\", and \"around 400m\" should be \"within 400 m\".","The AI acknowledgment is required. Ask each member what they used."],
+check:["All template headings kept","No result is invented early","\"Success rate\" is defined","Every claim has a reference","AI acknowledgment included"]},
+{id:"T8",k:"show",n:"References, questions and lecturer check",size:"Small",where:"Word, Telegram",out:"report/References_and_QA.docx",
+why:"Getting approval early avoids rework. Prepared answers stop the group freezing in Q&A.",
+start:["Section 7: scope and limits","<code>Project_Proposal_Q-Bus.pdf</code>"],
+steps:["Message the lecturer: is the scope fine, may we add a small preset website, what is the deadline, and what about section 3.3.2?","Read and list the sources: Grover 1996, Karp 1972, Open Development Cambodia, Qiskit documentation.","Check the data licence on the Open Development Cambodia page.","Write short answers to the five questions on the right.","Compare today's bus routes with our 2018 data and note any differences."],
+expect:["A one-page list of sources and answers.","<b>Questions to prepare:</b> Does the oracle already know the answer? Why use Grover if brute force works? Is it faster? Why stop at 2 repeats? Why does noise hurt so much?"],
+look:["The answer looks obvious by hand: 5B plus any one of 1, 2 or 4. Say so. The point is comparing checks.","Never say \"faster\". Say \"fewer checks\".","Do not cite a source nobody opened."],
+check:["Lecturer message sent","At least four sources, all opened","Five answers written in our own words","Each member practised two answers"]},
+{id:"T9",k:"web",n:"Preset data",size:"Small",where:"Colab",out:"work/T9-presets/T9_presets.ipynb",
+why:"The website offers four presets. Each one needs its own places, line table and confirmed answers before Grover can run on it.",
+start:["Section 2: the four presets","<code>data/bus_stop_en/</code>: the same bus stops as T1","The method from T1 and T2. Use the locked values if they are not finished."],
+steps:["Find the real location of Aeon Mall, Soriya Mall, Ang Duong Hospital, Kantha Bopha IV and Vanda Institute on a map.","Convert them to metres (UTM 48N) and save all places in <code>data/preset_places.csv</code>.","Make one line table per preset with the 400 m rule.","Run the brute-force check on each preset.","Save the four tables in <code>data/preset_line_tables.csv</code>."],
+expect:["In every preset: 0 single lines work and 3 of the 28 pairs work.","The valid pairs match section 2."],
+look:["The expected pairs were checked using bus-stop positions. The real building may be a little further away and change a cell.","Map websites give latitude and longitude. Convert them first.","If a preset no longer has 3 valid pairs, tell the group and replace it."],
+check:["All new places checked on a map","All four line tables saved","Each preset has exactly 3 valid pairs","Coordinates are in metres"]},
+{id:"T10",k:"web",n:"Website",size:"Medium",where:"VS Code, GitHub Pages",out:"website/",
+why:"The website is our demo. A visitor picks a preset and sees which bus lines work and how Grover found them.",
+start:["Section 2: the presets and the website data format","Sample numbers labelled SAMPLE, so you do not wait for the real results"],
+steps:["Sketch the page on paper or in Canva (diagram D7).","Make <code>index.html</code>, <code>style.css</code>, <code>script.js</code> and <code>data/results.json</code>.","Add four preset buttons. Clicking one shows its places and line table.","Show the valid pairs, the Grover histogram, the checks comparison and ideal against noisy success.","Add a short section on how it works and the limits.","Test it on a phone and a laptop, then publish it with GitHub Pages."],
+expect:["One page, no server and no login.","Changing preset updates everything without reloading.","On Join day, only <code>results.json</code> changes."],
+look:["The page shows <b>saved results</b>. It does not run Qiskit. Say so on the page.","Opening the file by double-clicking blocks <code>results.json</code>. Run <code>python -m http.server</code> and open <code>localhost:8000</code>.","No map, search box or custom places. Four presets only.","Never publish SAMPLE numbers as real results."],
+check:["All four presets work","Works on a phone and a laptop","The page says results are saved from a simulation","No SAMPLE numbers left after Join day","The public link opens on another device"]}
+];
+const S=[["Cover","Title, names","Q-Bus"],["Problem","D1 Bus map","Three places, many lines. What is the fewest?"],["Our example","D2 Line table grid","No single line reaches all three."],["Why it is hard","D3 28 pairs grid","It is Set Cover: choices grow quickly."],["Objective","Three icons: data, circuit, compare","Build it, solve it, compare it."],["Methodology","D4 Activity diagram","Brute force checks that Grover is right."],["Grover","D5 Four blocks","Mark the right answers, then boost them."],["Our circuit","D6 12-qubit strip + R1","12 qubits hold two lines and the oracle's work."],["Result: checks","R3 Three bars","Grover needs fewer checks. (Confirm with results)"],["Result: repeats","R2 Success curve","Two repeats is best. (Confirm with results)"],["Noise","R4 Ideal and noisy","What noise does to the answer."],["Mitigation","R5 Levels 0 to 3","Fewer gates, less noise? (Confirm with results)"],["Limits","Three icons","Old data, simulation, small size."],["Demo","R6 Website","Pick a preset and see the bus lines."],["References","Source list","Where our data and ideas come from."]];
+const $=s=>document.querySelector(s);
+let st={};try{st=JSON.parse(localStorage.getItem("qbus")||"{}")||{}}catch(e){}
+const save=()=>{try{localStorage.setItem("qbus",JSON.stringify(st))}catch(e){}};
+const li=a=>a.map(x=>`<li>${x}</li>`).join("");
+$("#flow").innerHTML=T.map(t=>`<a class="${t.k}" href="#${t.id}"><b>${t.id}</b>${t.n}</a>`).join("");
+$("#board").innerHTML=T.map(t=>`<tr><td><a href="#${t.id}"><b>${t.id}</b> ${t.n}</a></td><td>${t.size}</td><td>${t.where}</td><td>${t.out}</td><td><select data-t="${t.id}" aria-label="Who does ${t.id}"><option value="">Not taken</option>${M.map(m=>`<option${st[t.id]===m?" selected":""}>${m}</option>`).join("")}</select></td></tr>`).join("");
+$("#cards").innerHTML=T.map(t=>`<details class="task ${t.k}" id="${t.id}"><summary>${t.id}. ${t.n} <span class="mut">(${t.size}, <span data-p="${t.id}"></span>)</span></summary><div class="body">
+<h3>Why do it</h3><p>${t.why}</p>
+<div class="pair"><div><h3>Where</h3><p>${t.where}. Save as <code>${t.out}</code></p></div><div><h3>Start with</h3><ul>${li(t.start)}</ul></div>
+<div><h3>Do this</h3><ol>${li(t.steps)}</ol></div><div><h3>Expect</h3><ul>${li(t.expect)}</ul><h3 style="margin-top:14px">Look out for</h3><ul>${li(t.look)}</ul></div></div>
+<h3>Check before you say "done"</h3><ul class="chk">${t.check.map((c,i)=>`<li><label><input type="checkbox" data-c="${t.id}-${i}"${st[t.id+"-"+i]?" checked":""}>${c}</label></li>`).join("")}</ul></div></details>`).join("");
+$("#slidegrid").innerHTML=S.map((s,i)=>`<div class="s"><b>${i+1}. ${s[0]}</b><div class="pic">${s[1]}</div><small>${s[2]}</small></div>`).join("");
+const prog=()=>T.forEach(t=>$(`[data-p="${t.id}"]`).textContent=t.check.filter((c,i)=>st[t.id+"-"+i]).length+" of "+t.check.length+" checks");
+prog();
+document.addEventListener("change",e=>{const d=e.target.dataset;if(d.t){st[d.t]=e.target.value;save()}if(d.c){st[d.c]=e.target.checked;save();prog()}});
+const open=()=>{const d=location.hash&&document.getElementById(location.hash.slice(1));if(d&&d.tagName==="DETAILS"){d.open=true;d.scrollIntoView()}};
+addEventListener("hashchange",open);open();
+document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#T"]');if(a)$(a.getAttribute("href")).open=true});
+addEventListener("beforeprint",()=>document.querySelectorAll("details").forEach(d=>d.open=true));
+$("#copy").onclick=async()=>{const x="Q-Bus tasks\n"+T.map(t=>`${t.id} ${t.n}: ${st[t.id]||"not taken"}`).join("\n");try{await navigator.clipboard.writeText(x);$("#msg").textContent="Copied."}catch(e){prompt("Copy this:",x)}};
+</script>
+</body></html>
