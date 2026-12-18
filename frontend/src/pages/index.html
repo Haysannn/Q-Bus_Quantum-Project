@@ -1,1 +1,52 @@
-<!-- TODO: implement -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Q-Bus: Grover's search for Phnom Penh bus lines</title>
+
+  <!-- Leaflet (map) and Chart.js (histogram) from a CDN -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <link rel="stylesheet" href="../shared/styles/main.css" />
+</head>
+<body>
+  <div id="mock-banner" class="banner" hidden>Sample data, not real results</div>
+
+  <header class="site-header">
+    <h1>Q-Bus</h1>
+    <p>Which 2 of 8 Phnom Penh bus lines serve Calmette Hospital, Central Market and ITC?</p>
+  </header>
+
+  <main>
+    <p id="error" class="error" hidden></p>
+
+    <section id="problem">
+      <h2>1. Problem</h2>
+      <div class="problem-grid">
+        <div id="map"></div>
+        <div id="line-table"></div>
+      </div>
+    </section>
+
+    <section id="results">
+      <h2>2. Results</h2>
+      <div id="cards"></div>
+    </section>
+
+    <section id="histogram">
+      <h2>3. Grover histogram</h2>
+      <div class="chart-box"><canvas id="histogram-chart"></canvas></div>
+      <p class="note">Blue bars are pairs that brute force says are valid.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    CADT Quantum Computing course · Data: Open Development Cambodia (2018) · Simulator results
+  </footer>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
