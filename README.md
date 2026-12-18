@@ -120,7 +120,7 @@ Saved in `backend/src/shared/data/`, one set per preset (`0`, `A`, `B`, `C`, `D`
 | File                          | Contents                                                       | Used by                |
 | ----------------------------- | -------------------------------------------------------------- | ---------------------- |
 | `places_<preset>.csv`         | Place name, latitude, longitude                                | Website map            |
-| `line_table_<preset>.csv`     | 3-bit code, line, and `1`/`0` for each place (served or not)   | Oracle and brute force |
+| `line_table_<preset>.csv`     | 3-bit code, line, and `1`/`0` for each place (served or not)   | Oracle, Grover, brute force, and random search |
 | `line_distances_<preset>.csv` | Distance in metres from each line's nearest stop to each place | Report and website map |
 
 Each line gets a 3-bit code (`000` = line 1 … `111` = line 13), which is how the Grover circuit encodes the lines. Two codes make one pair, so a pair takes 6 qubits.
@@ -136,7 +136,37 @@ Example, `line_table_0.csv`:
 | 100  | 5B   | 0                 | 0              | 1   |
 | 101  | 8    | 1                 | 0              | 0   |
 | 110  | 12   | 0                 | 1              | 0   |
-| 111  | 13   | 1                 | 0              | 0   |
+| 111  | 13   | 1                 | 0                 | 0   |
+
+### Using presets with the algorithms
+
+The backend should resolve the selected preset to its `line_table_<preset>.csv` once, preserving `code` and `line` as strings. Derive the place columns from that selected table, then pass the same table and place-column list to the algorithms:
+
+```python
+from pathlib import Path
+
+import pandas as pd
+
+preset = "A"  # selected from 0, A, B, C, or D
+data_dir = Path("backend") / "src" / "shared" / "data"
+selected_table_path = data_dir / f"line_table_{preset}.csv"
+line_table = pd.read_csv(
+    selected_table_path,
+    dtype={"code": "string", "line": "string"},
+)
+places = [
+    column for column in line_table.columns
+    if column not in {"code", "line"}
+]
+
+# After importing the algorithm entry points in the backend service:
+pairs = brute_force(line_table, places)
+random_result = random_search(line_table, places, seed=42)
+oracle = build_oracle(line_table, places)
+grover_result = run_grover(line_table, places, shots=1024, seed=42)
+```
+
+These entry points use the supplied table and its place columns; they do not depend on preset-specific place names or hardcoded answer lists. All current presets share the oracle's required schema: eight unique line codes (`000` through `111`) and three binary place columns. A future preset with a different number of lines or places would require changing the oracle's qubit/register design as well.
 
 ## Tools
 

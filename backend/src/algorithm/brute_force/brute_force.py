@@ -19,12 +19,23 @@ def load_line_table(preset="0"):
 
 def _place_columns(table, places):
     """Validate and return the requested place columns."""
-    if not places:
+    if places is None:
+        columns = []
+    elif isinstance(places, str):
+        columns = [places]
+    else:
+        columns = list(places)
+    if not columns:
         raise ValueError("At least one place is required")
-    missing = [place for place in places if place not in table.columns]
+    missing = [place for place in columns if place not in table.columns]
     if missing:
         raise ValueError(f"Places not found in line table: {missing}")
-    return list(places)
+    coverage = table[columns]
+    if coverage.isna().any().any():
+        raise ValueError("Place-coverage values cannot be missing")
+    if not coverage.isin([0, 1]).all().all():
+        raise ValueError("Place-coverage values must be binary (0 or 1)")
+    return columns
 
 
 def find_valid_single_lines(table, places):
@@ -48,10 +59,10 @@ def is_valid_pair(table, places, first_line, second_line):
 
 def brute_force(table, places):
     """Check each unordered pair and return all pairs that cover the places."""
-    _place_columns(table, places)
+    columns = _place_columns(table, places)
     lines = table["line"].astype(str).tolist()
     return [
         (first, second)
         for first, second in combinations(lines, 2)
-        if is_valid_pair(table, places, first, second)
+        if is_valid_pair(table, columns, first, second)
     ]
