@@ -31,7 +31,37 @@ These stay the same for every preset.
 
 ### Presets
 
-Presets selection group will be added once we start our projects.
+Each preset is a group of three places. No single line serves all three places in any preset, so the fewest number of lines needed is always 2.
+
+| Preset | Places                                                                               | Valid pairs                                | Count |
+| ------ | ------------------------------------------------------------------------------------ | ------------------------------------------ | ----- |
+| **0**  | Calmette Hospital, Central Market, ITC                                               | 1+3, 2+3, 3+4, 3+8, 3+13, 1+5B, 2+5B, 4+5B | 8     |
+| **A**  | Royal University of Law and Economics, Orussey Market, Sofitel Phnom Penh Phokeethra | 1+5B                                       | 1     |
+| **B**  | Sorya Center Point, University of Health Sciences, Vanda Institute                   | 1+5B, 12+5B                                | 2     |
+| **C**  | Ang Duong Hospital, Vanda Institute, Kantha Bopha IV Children's Hospital             | 2+5B, 3+5B, 4+5B                           | 3     |
+| **D**  | Central Market, University of Health Sciences, Phnom Penh International Airport      | 1+3, 3+12                                  | 2     |
+
+Lines that serve each place (stop within 400 m):
+
+| Preset | Place                                 | Lines          |
+| ------ | ------------------------------------- | -------------- |
+| 0      | Calmette Hospital                     | 1, 2, 4, 8, 13 |
+| 0      | Central Market                        | 1, 2, 3, 4, 12 |
+| 0      | ITC                                   | 3, 5B          |
+| A      | Royal University of Law and Economics | 1              |
+| A      | Orussey Market                        | 1, 4, 13       |
+| A      | Sofitel Phnom Penh Phokeethra         | 5B             |
+| B      | Sorya Center Point                    | 1, 3, 4, 12    |
+| B      | University of Health Sciences         | 1, 12          |
+| B      | Vanda Institute                       | 5B             |
+| C      | Ang Duong Hospital                    | 2, 3, 4, 12    |
+| C      | Vanda Institute                       | 5B             |
+| C      | Kantha Bopha IV Children's Hospital   | 2, 3, 4        |
+| D      | Central Market                        | 1, 2, 3, 4, 12 |
+| D      | University of Health Sciences         | 1, 12          |
+| D      | Phnom Penh International Airport      | 3              |
+
+The data for each preset is in `backend/src/shared/data/`
 
 ## Objectives
 
@@ -65,11 +95,52 @@ Link and screenshot coming soon.
 
 ## Data
 
-TBA
+### Source
+
+- **Bus stops:** [Open Development Cambodia](https://opendevelopmentcambodia.net/), Phnom Penh bus stops, brochure dated 26 Dec 2018. Shapefile in `notebooks/bus_stop_en/` (`bus_stop_en.shp`), also projected in WGS 84 / UTM zone 48N, so distances are in metres.
+- **Places:** latitude and longitude of each place's Google Maps pin.
+
+### Processing
+
+All steps are in [`notebooks/bus_stop_en/line_table.ipynb`](notebooks/bus_stop_en/line_table.ipynb).
+
+1. **Load** the bus-stop shapefile with GeoPandas.
+2. **Clean** the line names to their number (for example `Bus Line 4 A` → `4`). Line 5 keeps its letter (`5B`).
+3. **Filter** to the 8 candidate lines: 1, 2, 3, 4, 5B, 8, 12, 13.
+4. **Convert** each place's latitude and longitude to the same metre-based projection as the stops.
+5. **Measure** the straight-line distance from each place to the nearest stop of each line.
+6. **Apply the 400 m rule:** a line serves a place (`1`) if its nearest stop is within 400 m, otherwise `0`.
+7. **Check** each preset: whether one line is enough, close calls between 350 m and 450 m, and the valid pairs at 300, 400 and 500 m.
+8. **Save** three CSV files per preset.
+
+### Output files
+
+Saved in `backend/src/shared/data/`, one set per preset (`0`, `A`, `B`, `C`, `D`):
+
+| File                          | Contents                                                       | Used by                |
+| ----------------------------- | -------------------------------------------------------------- | ---------------------- |
+| `places_<preset>.csv`         | Place name, latitude, longitude                                | Website map            |
+| `line_table_<preset>.csv`     | 3-bit code, line, and `1`/`0` for each place (served or not)   | Oracle and brute force |
+| `line_distances_<preset>.csv` | Distance in metres from each line's nearest stop to each place | Report and website map |
+
+Each line gets a 3-bit code (`000` = line 1 … `111` = line 13), which is how the Grover circuit encodes the lines. Two codes make one pair, so a pair takes 6 qubits.
+
+Example, `line_table_0.csv`:
+
+| code | line | Calmette Hospital | Central Market | ITC |
+| ---- | ---- | ----------------- | -------------- | --- |
+| 000  | 1    | 1                 | 1              | 0   |
+| 001  | 2    | 1                 | 1              | 0   |
+| 010  | 3    | 0                 | 1              | 1   |
+| 011  | 4    | 1                 | 1              | 0   |
+| 100  | 5B   | 0                 | 0              | 1   |
+| 101  | 8    | 1                 | 0              | 0   |
+| 110  | 12   | 0                 | 1              | 0   |
+| 111  | 13   | 1                 | 0              | 0   |
 
 ## Tools
 
-- **Python** and **Google Colab**: Code & testing environment
+- **VSCode**, **Python** & **Jupyter Notebook**: Code & testing environment
 - **Qiskit**: circuit building and transpiling, including optimization to reduce the effect of noise
 - **AerSimulator**: simulation without noise
 - **FakeGuadalupeV2**: simulation with noise
