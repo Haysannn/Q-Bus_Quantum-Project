@@ -1,4 +1,4 @@
-import { API_URL, HEALTH_INTERVAL_MS } from './config.js';
+import { API_URL, HEALTH_INTERVAL_MS, PRESET_IDS } from './config.js';
 
 export async function checkHealth() {
   try {
@@ -15,12 +15,20 @@ export function watchHealth(onChange) {
   return setInterval(tick, HEALTH_INTERVAL_MS);
 }
 
-export async function solve(preset, algorithm, settings) {
-  const res = await fetch(`${API_URL}/solve`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ preset, algorithm, settings }),
-  });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+async function request(path, options) {
+  const res = await fetch(`${API_URL}${path}`, options);
+  if (!res.ok) {
+    const detail = await res.json().then((b) => b.detail, () => null);
+    throw new Error(detail ?? `HTTP ${res.status}`);
+  }
   return res.json();
 }
+
+export const getPreset = (preset) => request(`/presets/${PRESET_IDS[preset]}`);
+
+export const runGrover = (preset, shots) =>
+  request(`/presets/${PRESET_IDS[preset]}/run`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ shots }),
+  });

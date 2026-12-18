@@ -1,6 +1,7 @@
 import { getState, setState, subscribe } from '../../core/store.js';
 import { DEFAULTS, readSettings, updateSetting, resetSettings } from '../../core/settings.js';
-import { validPairs, groverTheory, MAX_ITERATIONS } from '../../core/logic.js';
+import { validPairs, groverTheory } from '../../core/logic.js';
+import { GROVER_SHOTS } from '../../core/config.js';
 import { el, fixedList, numberField, selectField, pct } from '../../widgets/widgets.js';
 import './AlgorithmsDrawer.css';
 
@@ -8,8 +9,7 @@ const SEED_MAX = 2147483647;
 
 function grover(preset) {
   const { marked, best, rate } = groverTheory(preset);
-  const g = readSettings('grover');
-  const r = g.iterMode === 'auto' ? best : g.iterations;
+  const { shots } = readSettings('grover');
   return `
     <p class="desc">Puts all 64 ordered pairs of line codes into superposition, then repeats an oracle that flips the
       phase of valid pairs and a diffuser that amplifies them. Measuring returns a valid pair with high probability.</p>
@@ -17,23 +17,19 @@ function grover(preset) {
     ${fixedList([
       ['Search space', '64 states · 6 answer qubits (two 3-bit line codes)'],
       ['Oracle', 'Phase oracle built from the line table; marks distinct pairs that serve every place'],
-      ['Circuit', '12 qubits (6 answer + 6 work)'],
-      ['Simulator', 'Qiskit Aer'],
-      ['Noise', 'Run with and without noise; both rates are logged'],
+      ['Iterations', `Optimal count, set by the backend: <strong>${best}</strong> for dataset ${preset} (${marked} of 64 marked)`],
+      ['Seed', 'New random seed each run, set by the backend'],
+      ['Simulator', 'Qiskit Aer, ideal (no noise)'],
+      ['Noise', 'Noisy success rate comes from the saved notebook results'],
     ])}
+    <p class="theory">Theoretical success with ${best} iteration${best === 1 ? '' : 's'}: <strong>${pct(rate(best), 1)}</strong>
+      <span>sin²((2r+1)θ), sin²θ = M/64</span></p>
     <h3 class="sub">Settings</h3>
     ${selectField({
-      algo: 'grover', key: 'iterMode', label: 'Iterations', value: g.iterMode,
-      options: [['auto', 'Automatic (optimal)'], ['manual', `Manual (0–${MAX_ITERATIONS})`]],
-      help: `Dataset ${preset}: ${marked} of 64 states are marked, so the best count is <strong>${best}</strong>.`,
-    })}
-    ${g.iterMode === 'manual'
-      ? numberField({ algo: 'grover', key: 'iterations', label: 'Manual iterations', value: g.iterations, min: 0, max: MAX_ITERATIONS })
-      : ''}
-    <p class="theory">Theoretical success with ${r} iteration${r === 1 ? '' : 's'}: <strong>${pct(rate(r), 1)}</strong>
-      <span>sin²((2r+1)θ), sin²θ = M/64</span></p>
-    ${numberField({ algo: 'grover', key: 'shots', label: 'Shots', value: g.shots, min: 16, max: 20000, help: 'Measurements per run.' })}
-    ${numberField({ algo: 'grover', key: 'seed', label: 'Seed', value: g.seed, min: 0, max: SEED_MAX, help: 'Same seed and settings give the same measurements.' })}`;
+      algo: 'grover', key: 'shots', label: 'Shots', value: String(shots),
+      options: GROVER_SHOTS.map((n) => [String(n), n.toLocaleString()]),
+      help: 'Measurements per run. The backend accepts 256, 1,024 or 2,048.',
+    })}`;
 }
 
 function random(preset) {
@@ -46,6 +42,7 @@ function random(preset) {
       ['Search space', '28 unordered pairs of 8 lines'],
       ['Stops at', 'The first valid pair'],
       ['Valid pairs', `${validPairs(preset).length} for dataset ${preset}`],
+      ['Runs in', 'The browser, using the same steps as backend random_search.py'],
     ])}
     <h3 class="sub">Settings</h3>
     ${numberField({ algo: 'random', key: 'runs', label: 'Trials', value: s.runs, min: 1, max: 100000, help: 'Runs averaged into the check count and success rate.' })}
@@ -118,6 +115,7 @@ export function AlgorithmsDrawer() {
     const { algo, key } = e.target.dataset;
     if (!algo) return;
     let value = e.target.value;
+    if (key === 'shots') value = +value;
     if (e.target.type === 'number') {
       const v = Math.round(+value);
       value = Number.isFinite(v) ? Math.min(+e.target.max, Math.max(+e.target.min, v)) : DEFAULTS[algo][key];

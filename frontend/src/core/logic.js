@@ -4,7 +4,6 @@ import { BUS_LINES } from '../data/busLines.js';
 import { TRANSFER_GAP_M, TRANSFER_SPREAD_M, MAX_TRANSFERS } from './config.js';
 
 export const ANSWER_STATES = 64;
-export const MAX_ITERATIONS = 5;
 
 export function validPairs(preset) {
   const places = Object.values(SERVES[preset]);
@@ -27,9 +26,44 @@ export function groverTheory(preset) {
   const marked = validPairs(preset).length * 2;
   const theta = Math.asin(Math.sqrt(marked / ANSWER_STATES));
   const rate = (r) => Math.sin((2 * r + 1) * theta) ** 2;
-  let best = 0;
-  for (let r = 1; r <= MAX_ITERATIONS; r++) if (rate(r) > rate(best)) best = r;
+  const best = marked ? Math.max(0, Math.round(Math.PI / (4 * theta) - 0.5)) : 0;
   return { marked, best, rate };
+}
+
+function seededRandom(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Same algorithm as backend random_search.py: shuffle the 28 pairs, check until one is valid.
+export function randomSearchTrials(preset, runs, seed) {
+  const lines = BUS_LINES.map(([l]) => l);
+  const candidates = [];
+  for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < lines.length; j++) candidates.push([lines[i], lines[j]]);
+  const valid = new Set(validPairs(preset).map((p) => p.join('|')));
+  const rand = seededRandom(seed);
+
+  let totalChecks = 0, successes = 0, firstFound = null;
+  for (let run = 0; run < runs; run++) {
+    const order = [...candidates];
+    for (let k = order.length - 1; k > 0; k--) {
+      const r = Math.floor(rand() * (k + 1));
+      [order[k], order[r]] = [order[r], order[k]];
+    }
+    const hit = order.findIndex((p) => valid.has(p.join('|')));
+    totalChecks += hit === -1 ? order.length : hit + 1;
+    if (hit !== -1) {
+      successes++;
+      firstFound ??= order[hit];
+    }
+  }
+  return { lines: firstFound ?? [], checks: totalChecks / runs, success_rate: successes / runs, runs };
 }
 
 // Closest stop pairs between the answer lines, at most one per neighbourhood.

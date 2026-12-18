@@ -185,8 +185,8 @@ export function MapView(container) {
       transfers.clear();
       places.draw(PRESETS[s.preset]);
       fit(true);
-    } else if ('result' in patch && s.result?.grover?.lines) {
-      await transfers.draw(s.result.grover.lines);
+    } else if ('result' in patch && s.result?.lines?.length) {
+      await transfers.draw(s.result.lines);
       fit(true);
     }
   });

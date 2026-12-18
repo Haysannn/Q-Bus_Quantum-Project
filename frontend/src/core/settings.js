@@ -1,9 +1,9 @@
-import { groverTheory } from './logic.js';
+import { GROVER_SHOTS } from './config.js';
 
 const STORAGE_KEY = 'qbus-settings';
 
 export const DEFAULTS = {
-  grover: { iterMode: 'auto', iterations: 2, shots: 1024, seed: 42 },
+  grover: { shots: 1024 },
   random: { runs: 1000, seed: 42 },
 };
 
@@ -12,8 +12,9 @@ let settings = load();
 function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? {};
+    const grover = { shots: +saved.grover?.shots };
     return {
-      grover: { ...DEFAULTS.grover, ...saved.grover },
+      grover: GROVER_SHOTS.includes(grover.shots) ? grover : { ...DEFAULTS.grover },
       random: { ...DEFAULTS.random, ...saved.random },
     };
   } catch {
@@ -33,12 +34,4 @@ export function updateSetting(algorithm, key, value) {
 export function resetSettings() {
   settings = structuredClone(DEFAULTS);
   save();
-}
-
-// What gets sent to the backend, with "automatic" iterations resolved for the preset.
-export function runSettings(algorithm, preset) {
-  if (algorithm !== 'grover') return { ...settings[algorithm] };
-  const g = settings.grover;
-  const iterations = g.iterMode === 'auto' ? groverTheory(preset).best : g.iterations;
-  return { iterations, shots: g.shots, seed: g.seed };
 }

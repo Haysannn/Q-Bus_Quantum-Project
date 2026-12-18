@@ -62,14 +62,16 @@ export function LineLegend() {
 const mark = (preset, r) =>
   isValidAnswer(preset, r.lines) ? '<span class="log-ok">✓</span>' : '<span class="log-bad">✗</span>';
 
+const answer = (preset, r) => (r.lines.length ? `${r.lines.join(' + ')} ${mark(preset, r)}` : '–');
+
 const logEntry = ({ preset, random, grover }) =>
   el('article', 'log-entry', `
     <div class="log-head"><strong>Dataset ${preset}</strong><span>${clock()}</span></div>
     <table class="log-table">
       <tr><th></th><th>Random</th><th>Grover</th></tr>
-      <tr><td>Answer</td><td>${random.lines.join(' + ')} ${mark(preset, random)}</td><td>${grover.lines.join(' + ')} ${mark(preset, grover)}</td></tr>
-      <tr><td>Checks</td><td>${num(random.checks)}</td><td>${num(grover.oracle_calls)} oracle calls</td></tr>
-      <tr><td>Success</td><td>${pct(random.success_rate)}</td><td>${pct(grover.success_rate)}</td></tr>
+      <tr><td>Answer</td><td>${answer(preset, random)}</td><td>${answer(preset, grover)}</td></tr>
+      <tr><td>Checks</td><td>${num(random.checks)} avg</td><td>${num(grover.iterations)} iterations</td></tr>
+      <tr><td>Success</td><td>${pct(random.success_rate)}</td><td>${grover.sample ? 'sample' : pct(grover.success_rate)}</td></tr>
       <tr><td>With noise</td><td>–</td><td>${pct(grover.success_rate_noisy)}</td></tr>
     </table>`);
 

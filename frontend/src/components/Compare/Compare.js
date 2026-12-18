@@ -1,8 +1,8 @@
 import { getState, setState, subscribe } from '../../core/store.js';
-import { solve } from '../../core/api.js';
-import { runSettings } from '../../core/settings.js';
-import { validPairs } from '../../core/logic.js';
-import { el, section, answerChips, scramble, num } from '../../widgets/widgets.js';
+import { getPreset, runGrover } from '../../core/api.js';
+import { readSettings } from '../../core/settings.js';
+import { validPairs, randomSearchTrials } from '../../core/logic.js';
+import { el, section, answerChips, scramble, num, pct } from '../../widgets/widgets.js';
 import './Compare.css';
 
 const COLUMNS = [
@@ -18,16 +18,37 @@ const algoCard = ({ id, name, sub }) => `
   </article>`;
 
 function resultHtml(r) {
-  const meta = r.preview
-    ? 'Preview · backend offline'
-    : r.oracle_calls != null ? `${num(r.oracle_calls)} oracle calls` : `${num(r.checks)} checks`;
+  if (r.sample) return '<div class="ans-meta">Sample mode · live Grover is not enabled on the backend yet</div>';
+  let meta;
+  if (r.preview) meta = 'Preview · backend offline';
+  else if (r.iterations != null) meta = `${r.iterations} iterations · ${pct(r.success_rate)} success`;
+  else meta = `${num(r.checks)} avg checks · ${num(r.runs)} trials`;
   return `${answerChips(r.lines)}<div class="ans-meta">${meta}</div>`;
+}
+
+// The most-measured valid pair, e.g. "1 + 5B" -> ['1', '5B'].
+function topPair(counts, valid) {
+  const best = valid.reduce((a, b) => ((counts[b] ?? 0) > (counts[a] ?? 0) ? b : a), valid[0]);
+  return best && counts[best] > 0 ? best.split(' + ') : [];
 }
 
 async function fetchResult(algorithm) {
   const { preset, online } = getState();
+  if (algorithm === 'random') {
+    const { runs, seed } = readSettings('random');
+    return randomSearchTrials(preset, runs, seed);
+  }
   if (!online) return { lines: validPairs(preset)[0] ?? [], preview: true };
-  return solve(preset, algorithm, runSettings(algorithm, preset));
+
+  const [run, details] = await Promise.all([runGrover(preset, readSettings('grover').shots), getPreset(preset)]);
+  return {
+    lines: topPair(run.counts, run.valid_pairs),
+    iterations: run.iterations,
+    success_rate: run.success_rate,
+    success_rate_noisy: details.results.grover_noisy_success_rate,
+    shots: run.shots,
+    sample: run.sample,
+  };
 }
 
 export function Compare() {
@@ -69,10 +90,11 @@ export function Compare() {
     setState({ running: true });
     const preset = getState().preset;
     const [random, grover] = await Promise.all(COLUMNS.map((c) => runColumn(c.id)));
+    const lines = grover?.lines?.length ? grover.lines : random?.lines ?? [];
     setState({
       running: false,
-      result: { preset, random, grover },
-      ...(grover?.lines && { shownLines: new Set(grover.lines) }),
+      result: { preset, random, grover, lines },
+      ...(lines.length && { shownLines: new Set(lines) }),
     });
   }
 
