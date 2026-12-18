@@ -70,7 +70,7 @@ const logEntry = ({ preset, random, grover }) =>
     <table class="log-table">
       <tr><th></th><th>Random</th><th>Grover</th></tr>
       <tr><td>Answer</td><td>${answer(preset, random)}</td><td>${answer(preset, grover)}</td></tr>
-      <tr><td>Checks</td><td>${num(random.checks)} avg</td><td>${num(grover.iterations)} iterations</td></tr>
+      <tr><td>Checks</td><td>${num(random.checks)} avg</td><td>${grover.sample ? '–' : `${num(grover.iterations)} iterations`}</td></tr>
       <tr><td>Success</td><td>${pct(random.success_rate)}</td><td>${grover.sample ? 'sample' : pct(grover.success_rate)}</td></tr>
       <tr><td>With noise</td><td>–</td><td>${pct(grover.success_rate_noisy)}</td></tr>
     </table>`);
