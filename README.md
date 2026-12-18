@@ -81,15 +81,46 @@ The data for each preset is in `backend/src/shared/data/`
 
 ## Architecture
 
-Architecture will include our system diagram, oracle & circuit diagram.
+### System
+
+```
+ODC bus-stop shapefile + place pins
+        │  notebooks/bus_stop_en/line_table.ipynb (GeoPandas, 400 m rule)
+        ▼
+backend/src/shared/data/*.csv  ──────────────►  frontend (Vite + Leaflet)
+        │                                         reads the CSVs for the map,
+        ▼                                         valid pairs and random search
+backend (FastAPI)                                         ▲
+  SolverService loads every preset at start-up            │  /health, /presets/{id},
+  ├─ brute_force   → valid pairs                          │  /presets/{id}/run
+  ├─ random_search → baseline                             │
+  └─ grover        → oracle + diffuser on AerSimulator ───┘
+```
+
+### Oracle and circuit
+
+The circuit uses 12 qubits:
+
+| Register      | Qubits | Role                                                                                   |
+| ------------- | ------ | -------------------------------------------------------------------------------------- |
+| `answer[0:3]` | 3      | Code of the first line                                                                 |
+| `answer[3:6]` | 3      | Code of the second line                                                                |
+| `work[0:3]`   | 3      | One flag per place: is it served by either line? Reused later to compare the two codes |
+| `work[3]`     | 1      | All three places are served                                                            |
+| `work[4]`     | 1      | Line-match scratch, then "the two codes are different"                                 |
+| `work[5]`     | 1      | Phase flip target                                                                      |
+
+The oracle ([`t3_oracle.py`](backend/src/algorithm/grover/t3_oracle.py)) flips the phase only when **all places are served and the two lines are different**, then uncomputes every work qubit back to `|0⟩`. It is built from the line table, not from a hard-coded answer list, and the T3 notebook checks all 64 inputs against the classical rule.
+
+Because the answer register is ordered, each valid pair is marked twice (`a+b` and `b+a`), so there are `M = 2 × valid pairs` marked states out of 64. One Grover iteration is the oracle followed by the standard diffuser on the 6 answer qubits. The number of iterations is `round(π / 4θ − ½)` with `sin²θ = M / 64`.
 
 ## Website
 
-- **Pick a preset:** TBA.
-- **See the answer:** view the bus lines that serve each place and the pairs that work.
-- **See how Grover did:** compare the number of checks, and the success rate with and without noise.
+- **Pick a preset:** choose 0, A, B, C or D from the sidebar. The map shows the three places, their 400 m circles and the route of each candidate line. Lines can be toggled on and off.
+- **See the answer:** view the bus lines that serve each place and the pairs that work, all checked against brute force.
+- **Compare:** press **VS** to run random search (in the browser) against Grover's search (from the backend) on the selected preset. The **Algorithms** drawer explains each method and lets you change the Grover shots (256, 1024, 2048) and the random search runs and seed.
 
-The website will shows saved results from our notebooks. It does not run the quantum circuit live.
+Random search runs in the browser. Grover runs through the backend `/presets/{id}/run` endpoint, which is in **sample mode** for now (it returns placeholder counts). The live simulator path (`SolverService.run_live`) is ready but not switched on. When the backend is offline, the site shows a preview from the CSV data.
 
 Link and screenshot coming soon.
 
@@ -117,11 +148,11 @@ All steps are in [`notebooks/bus_stop_en/line_table.ipynb`](notebooks/bus_stop_e
 
 Saved in `backend/src/shared/data/`, one set per preset (`0`, `A`, `B`, `C`, `D`):
 
-| File                          | Contents                                                       | Used by                |
-| ----------------------------- | -------------------------------------------------------------- | ---------------------- |
-| `places_<preset>.csv`         | Place name, latitude, longitude                                | Website map            |
+| File                          | Contents                                                       | Used by                                        |
+| ----------------------------- | -------------------------------------------------------------- | ---------------------------------------------- |
+| `places_<preset>.csv`         | Place name, latitude, longitude                                | Website map                                    |
 | `line_table_<preset>.csv`     | 3-bit code, line, and `1`/`0` for each place (served or not)   | Oracle, Grover, brute force, and random search |
-| `line_distances_<preset>.csv` | Distance in metres from each line's nearest stop to each place | Report and website map |
+| `line_distances_<preset>.csv` | Distance in metres from each line's nearest stop to each place | Report and website map                         |
 
 Each line gets a 3-bit code (`000` = line 1 … `111` = line 13), which is how the Grover circuit encodes the lines. Two codes make one pair, so a pair takes 6 qubits.
 
@@ -136,7 +167,7 @@ Example, `line_table_0.csv`:
 | 100  | 5B   | 0                 | 0              | 1   |
 | 101  | 8    | 1                 | 0              | 0   |
 | 110  | 12   | 0                 | 1              | 0   |
-| 111  | 13   | 1                 | 0                 | 0   |
+| 111  | 13   | 1                 | 0              | 0   |
 
 ### Using presets with the algorithms
 
@@ -179,11 +210,75 @@ These entry points use the supplied table and its place columns; they do not dep
 
 ## Getting started
 
-TBA
+Requirements: Python 3.12+ and Node.js 20+.
+
+### Backend
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt -r backend/requirements.txt
+
+cd backend/src
+uvicorn main:app --reload        # http://localhost:8000, docs at /docs
+```
+
+| Endpoint            | Method | Returns                                                                |
+| ------------------- | ------ | ---------------------------------------------------------------------- |
+| `/health`           | GET    | `{"status": "ok"}`                                                     |
+| `/presets`          | GET    | Every preset and its places                                            |
+| `/presets/{id}`     | GET    | Places, lines per place, valid pairs, saved results                    |
+| `/presets/{id}/run` | POST   | Grover counts and success rate. Body: `{"shots": 256 \| 1024 \| 2048}` |
+
+The API numbers presets `0`–`4` (`0`, `A`, `B`, `C`, `D`).
+
+### Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev                      # http://localhost:5173
+```
+
+Set `VITE_API_URL` to point at a deployed backend (default `http://localhost:8000`).
+
+### Tests
+
+```bash
+pip install pytest
+python -m pytest backend/src/tests
+```
+
+### Notebooks
+
+| Notebook                                                                 | What it does                                                |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| [`bus_stop_en/line_table.ipynb`](notebooks/bus_stop_en/line_table.ipynb) | Builds the preset CSVs from the shapefile                   |
+| [`classical_search.ipynb`](notebooks/classical_search.ipynb)             | Brute force and random search                               |
+| [`algorithm/T3_oracle.ipynb`](notebooks/algorithm/T3_oracle.ipynb)       | Builds the oracle and checks all 64 inputs                  |
+| [`algorithm/T4_grover.ipynb`](notebooks/algorithm/T4_grover.ipynb)       | Runs 0–5 Grover iterations and plots success against theory |
 
 ## Results
 
-TBA
+All runs use the project code in `backend/src/algorithm/` on the five presets. There are 28 possible pairs.
+
+| Preset | Valid pairs | Marked states (of 64) | Brute force checks | Random search, avg checks (1000 trials) | Random search, expected | Grover iterations (oracle calls) | Grover success, theory | Grover success, ideal sim (1024 shots) | Grover success, noisy |
+| ------ | ----------- | --------------------- | ------------------ | --------------------------------------- | ----------------------- | -------------------------------- | ---------------------- | -------------------------------------- | --------------------- |
+| **0**  | 8           | 16                    | 28                 | 3.22                                    | 3.22                    | 1                                | 100.0%                 | 100.0%                                 | Pending               |
+| **A**  | 1           | 2                     | 28                 | 14.12                                   | 14.50                   | 4                                | 99.9%                  | 99.9%                                  | Pending               |
+| **B**  | 2           | 4                     | 28                 | 9.34                                    | 9.67                    | 3                                | 96.1%                  | 97.1%                                  | Pending               |
+| **C**  | 3           | 6                     | 28                 | 7.46                                    | 7.25                    | 2                                | 100.0%                 | 100.0%                                 | Pending               |
+| **D**  | 2           | 4                     | 28                 | 9.61                                    | 9.67                    | 3                                | 96.1%                  | 95.7%                                  | Pending               |
+
+- Random search expected checks = `(N + 1) / (M + 1)` with `N = 28` pairs and `M` valid pairs. Seed 42.
+- Grover theory = `sin²((2k + 1)θ)` with `sin²θ = marked / 64` and `k` iterations. Ideal simulation on `AerSimulator`, seed 42.
+- Brute force always checks all 28 pairs, so it finds every valid pair.
+
+**What it shows:** Grover needs 1–4 oracle calls to find a valid pair with 96–100% probability. Random search needs about 3–15 checks on average, and brute force needs 28. The fewer valid pairs a preset has, the larger the gap: preset A (one valid pair) needs 4 Grover calls against about 14.5 random checks.
+
+In T4, preset 0 also shows Grover overshooting: success is 100% at 1 iteration, drops to about 25% at 2 and 3, and comes back to 100% at 4. More iterations is not always better.
+
+**Noisy results:** the run on `FakeGuadalupeV2` is not done yet. `backend/src/algorithm/experiments/run_experiments.py` and `backend/src/shared/data/results.json` are still empty.
 
 ## Limitations
 
@@ -194,7 +289,38 @@ TBA
 
 ## Project structure
 
-TBA
+```
+Q-Bus_Quantum-Project/
+├── backend/
+│   ├── requirements.txt          # FastAPI, Uvicorn, Qiskit, Aer, pandas
+│   └── src/
+│       ├── main.py               # FastAPI app and CORS
+│       ├── algorithm/
+│       │   ├── brute_force/      # Checks all 28 pairs
+│       │   ├── random_search/    # Shuffled search, trial statistics
+│       │   ├── grover/           # t3_oracle.py (oracle), grover.py (circuit + Aer run)
+│       │   ├── services/         # SolverService: loads presets, runs solvers
+│       │   └── experiments/      # run_experiments.py (noisy runs)
+│       ├── shared/
+│       │   ├── api/routes.py     # API endpoints
+│       │   ├── schema/models.py  # Pydantic request/response models
+│       │   └── data/             # places_*, line_table_*, line_distances_* CSVs, results.json
+│       └── tests/                # pytest for brute force and Grover
+├── frontend/                     # Vite + Leaflet website
+│   ├── index.html
+│   └── src/
+│       ├── components/           # Sidebar, MapView, Compare, AlgorithmsDrawer
+│       ├── core/                 # API client, config, store, settings, search logic
+│       ├── data/presets.js       # Reads the backend CSVs
+│       └── widgets/
+├── notebooks/
+│   ├── bus_stop_en/              # Shapefile and line_table.ipynb
+│   ├── algorithm/                # T3_oracle.ipynb, T4_grover.ipynb
+│   └── classical_search.ipynb
+├── docs/
+├── requirements.txt              # Notebook environment (GeoPandas, Qiskit, Jupyter)
+└── README.md
+```
 
 ## Team
 
