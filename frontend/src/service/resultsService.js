@@ -1,11 +1,13 @@
-// TODO: implement
-// Step 3: the only functions the page calls. The page never calls fetch directly.
-import { getJSON } from "../shared/api/client.js";
+import { getJSON, getStaticJSON } from "../shared/api/client.js";
+
+export function getBusLines() {
+  return getStaticJSON("../data/bus_lines.geojson");
+}
 
 export function getProblem() {
-  return getJSON("/api/problem"); // { radius_m, places[], lines[] }
+  return getJSON("/api/problem");
 }
 
 export function getResults() {
-  return getJSON("/api/results"); // { mock?, brute_force, random, grover }
+  return getJSON("/api/results");
 }

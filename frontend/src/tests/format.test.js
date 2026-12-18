@@ -1,5 +1,3 @@
-// TODO: implement
-// Step 10: run from the repo root with:  node --test frontend/src/tests/format.test.js
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {

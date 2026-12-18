@@ -1,4 +1,3 @@
-// Three cards: brute force, random search, Grover's search.
 import { formatPair, formatPercent, formatNumber } from "../lib/format.js";
 
 function card(title, tag, rows) {
@@ -27,9 +26,6 @@ function card(title, tag, rows) {
   return el;
 }
 
-// The comparison is Grover vs random search only.
-// Brute force is the answer key: it says which pairs are valid, so it is shown
-// as a reference line, not as a competitor.
 export function renderResultCards(container, results) {
   const bf = results.brute_force ?? {};
   const rnd = results.random ?? {};

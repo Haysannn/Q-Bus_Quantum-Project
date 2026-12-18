@@ -1,6 +1,3 @@
-// Bar chart of Grover's measured bitstrings.
-// Blue = a pair that brute force says is valid, grey = everything else.
-// Uses the global `Chart` from the Chart.js <script> in index.html.
 import { bitsToPair, formatPair, samePair } from "../lib/format.js";
 
 const BLUE = "#2563eb";

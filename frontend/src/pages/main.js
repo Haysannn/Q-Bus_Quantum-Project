@@ -1,5 +1,4 @@
-// Steps 4 and 9: load both answers, then draw each section.
-import { getProblem, getResults } from "../service/resultsService.js";
+import { getProblem, getResults, getBusLines } from "../service/resultsService.js";
 import { renderMap } from "../components/ProblemMap.js";
 import { renderLineTable } from "../components/LineTable.js";
 import { renderResultCards } from "../components/ResultCards.js";
@@ -14,12 +13,11 @@ function showError(err) {
 
 async function start() {
   try {
-    const [problem, results] = await Promise.all([getProblem(), getResults()]);
+    const [problem, results, busLines] = await Promise.all([getProblem(), getResults(), getBusLines()]);
 
-    // Step 9: never let sample numbers look real
     document.getElementById("mock-banner").hidden = !results.mock;
 
-    renderMap("map", problem);
+    renderMap("map", problem, busLines, results.grover?.top_pair ?? []);
     renderLineTable(document.getElementById("line-table"), problem);
     renderResultCards(document.getElementById("cards"), results);
     renderHistogram("histogram-chart", results, problem);

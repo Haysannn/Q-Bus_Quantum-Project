@@ -1,5 +1,3 @@
-// Table: one row per bus line, one column per place.
-// A blue cell means the line has a stop within radius_m of that place.
 import { formatMeters } from "../lib/format.js";
 
 export function renderLineTable(container, problem) {
