@@ -31,6 +31,7 @@ pure-eval==0.2.4
 pygments==2.21.0
 pyogrio==0.13.0
 pyparsing==3.3.3
+pylatexenc==2.11
 pyproj==3.8.0
 python-dateutil==4.0.0
 pyzmq==27.3.0
