@@ -1,12 +1,12 @@
-const csvFiles = import.meta.glob('../../backend/src/shared/data/*.csv', {
+const CSV_DIR = '../../../backend/src/shared/data/';
+const csvFiles = import.meta.glob('../../../backend/src/shared/data/*.csv', {
   query: '?raw',
   import: 'default',
   eager: true,
 });
 
 function readCsv(name) {
-  const text = csvFiles[`../../backend/src/shared/data/${name}.csv`];
-  const [header, ...rows] = text.trim().split(/\r?\n/).map(splitCsvLine);
+  const [header, ...rows] = csvFiles[`${CSV_DIR}${name}.csv`].trim().split(/\r?\n/).map(splitCsvLine);
   return { header, rows };
 }
 
@@ -30,14 +30,3 @@ export const SERVES = Object.fromEntries(
     return [k, Object.fromEntries(places.map((p, i) => [p, new Set(rows.filter((r) => r[i + 2] === '1').map((r) => r[1]))]))];
   }),
 );
-
-export const BUS_LINES = [
-  ['1', '#2563eb'],
-  ['2', '#ea580c'],
-  ['3', '#9333ea'],
-  ['4', '#dc2626'],
-  ['5B', '#0891b2'],
-  ['8', '#db2777'],
-  ['12', '#ca8a04'],
-  ['13', '#4f46e5'],
-];

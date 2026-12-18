@@ -1,0 +1,52 @@
+.versus { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; gap: 8px; }
+
+.algo {
+  display: flex; flex-direction: column; min-width: 0;
+  padding: 12px; border-radius: var(--radius);
+  background: var(--bg); border: 1px solid var(--line);
+}
+.algo-name { font-size: 14px; font-weight: 600; line-height: 1.2; }
+.algo-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.algo-out {
+  margin-top: 12px; min-height: 64px; flex: 1;
+  display: flex; flex-direction: column; justify-content: flex-start; overflow: hidden;
+}
+
+.ans-idle { font-size: 12px; color: var(--muted); }
+.ans-meta { font-size: 11px; color: var(--muted); margin-top: 8px; }
+.ans-error { color: var(--bad); }
+
+.vs-btn {
+  align-self: center;
+  width: 60px; height: 60px; border-radius: 50%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--accent); color: var(--on-accent);
+  box-shadow: 0 4px 0 var(--accent-edge);
+  transition: transform .08s, box-shadow .08s, filter .15s;
+}
+.vs-btn:hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 5px 0 var(--accent-edge); }
+.vs-btn:active { transform: translateY(4px); box-shadow: 0 0 0 var(--accent-edge); }
+.vs-btn:disabled { cursor: progress; }
+.vs-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.vs { font-size: 18px; font-weight: 700; line-height: 1; }
+.vs-cap { font-size: 8px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+.vs-btn.running { animation: vs-pulse 1s linear infinite; }
+@keyframes vs-pulse {
+  0%, 100% { box-shadow: 0 4px 0 var(--accent-edge), 0 0 0 0 rgba(76, 184, 122, .45); }
+  50% { box-shadow: 0 4px 0 var(--accent-edge), 0 0 0 10px rgba(76, 184, 122, 0); }
+}
+
+.validator { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 12px; color: var(--muted); }
+.validator-icon {
+  width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0;
+  display: grid; place-items: center; font-size: 11px;
+  color: var(--ok); background: var(--accent-soft);
+}
+
+@media (max-height: 560px) and (min-width: 861px) {
+  .algo-sub { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vs-btn.running { animation: none; }
+}
