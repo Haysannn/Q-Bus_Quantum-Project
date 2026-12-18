@@ -1,0 +1,54 @@
+:root {
+  --bg: #2b3035;
+  --surface: #23272b;
+  --panel: #2f353a;
+  --panel-edge: #1a1d20;
+  --line: #3b4248;
+  --text: #d9dee2;
+  --muted: #959ea6;
+  --accent: #4cb87a;
+  --accent-edge: #357f55;
+  --accent-soft: rgba(76, 184, 122, 0.14);
+  --on-accent: #10261a;
+  --glass: rgba(35, 39, 43, 0.88);
+  --ok: #4cb87a;
+  --bad: #e5675f;
+  --radius: 14px;
+  --sidebar-w: clamp(300px, 32vw, 420px);
+  --gap: clamp(12px, 2vw, 24px);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--text); }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+
+.app { position: relative; display: flex; height: 100vh; height: 100dvh; }
+
+.sidebar {
+  position: relative; z-index: 600;
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  background: rgba(35, 39, 43, 0.95);
+  backdrop-filter: blur(8px) saturate(1.1); -webkit-backdrop-filter: blur(8px) saturate(1.1);
+  border-right: 1px solid var(--line);
+  padding: var(--gap) clamp(14px, 1.6vw, 20px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  overflow-y: auto;
+}
+
+/* On desktop the map runs under the sidebar so its blur has something to show. */
+.map-wrap { position: absolute; inset: 0; }
+
+@media (max-width: 860px) {
+  .app { flex-direction: column; }
+  .map-wrap { position: relative; inset: auto; order: -1; flex: 1; min-height: 40dvh; }
+  .sidebar {
+    width: 100%; flex: none; max-height: 60dvh;
+    background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none;
+    border-right: 0; border-top: 1px solid var(--line);
+  }
+}

@@ -1,0 +1,77 @@
+/* ---- Section header ---- */
+.section-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.section-label {
+  font-size: 12px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--muted);
+}
+
+.link-btn {
+  font-size: 12px; font-weight: 600; color: var(--muted);
+  padding: 2px 6px; border-radius: 6px; transition: color .15s, background .15s;
+}
+.link-btn:hover, .link-btn[aria-expanded='true'] { color: var(--accent); background: var(--accent-soft); }
+.link-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---- Game-style flat button ---- */
+.btn {
+  position: relative;
+  border-radius: var(--radius);
+  background: var(--panel);
+  border: 2px solid var(--line);
+  box-shadow: 0 4px 0 var(--panel-edge);
+  transition: transform .08s, box-shadow .08s, border-color .15s, background .15s;
+}
+.btn:hover { border-color: var(--muted); transform: translateY(-1px); box-shadow: 0 5px 0 var(--panel-edge); }
+.btn:active { transform: translateY(4px); box-shadow: 0 0 0 var(--panel-edge); }
+.btn.active { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 4px 0 var(--accent-edge); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* ---- Answer chips ---- */
+.ans { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; animation: fade-up .3s ease-out; }
+.ans-line {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 26px; min-width: 32px; padding: 0 8px; border-radius: 7px;
+  font-size: 13px; font-weight: 700; line-height: 1; color: #fff; background: var(--line-color);
+}
+.ans-plus { display: inline-flex; align-items: center; height: 26px; color: var(--muted); font-size: 14px; line-height: 1; }
+
+/* ---- Line toggle ---- */
+.line-chip {
+  display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0;
+  padding: 6px 0; border-radius: 8px; font-size: 13px; font-weight: 500;
+  color: var(--muted); border: 1px solid var(--line);
+  transition: background .15s, color .15s, border-color .15s;
+}
+.line-chip:hover { color: var(--text); border-color: var(--muted); }
+.line-chip.on { color: var(--text); border-color: var(--line-color); background: color-mix(in srgb, var(--line-color) 18%, transparent); }
+.line-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.line-swatch { width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--line-color); }
+.line-chip.on .line-swatch { background: var(--line-color); }
+
+/* ---- Form fields ---- */
+.fixed {
+  display: grid; grid-template-columns: auto 1fr; gap: 6px 14px;
+  padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); font-size: 12px;
+}
+.fixed dt { color: var(--muted); }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field-label { font-size: 12px; font-weight: 600; }
+.field-help { font-size: 11px; color: var(--muted); line-height: 1.4; }
+.field-help strong { color: var(--text); }
+.field input, .field select {
+  font: inherit; font-size: 13px; color: var(--text);
+  padding: 7px 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line);
+}
+.field input:focus, .field select:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+
+/* ---- Scramble effect ---- */
+.scramble {
+  font: 11px/1.35 Consolas, 'Cascadia Mono', monospace;
+  color: var(--accent); opacity: .7; white-space: pre; overflow: hidden;
+}
+
+@keyframes fade-up { from { opacity: 0; transform: translateY(4px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ans { animation: none; }
+}

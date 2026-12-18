@@ -1,0 +1,40 @@
+/* ---- Brand ---- */
+.wordmark {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 28px; font-weight: 800; letter-spacing: 1px; line-height: 1;
+}
+.wm-q { color: var(--accent); }
+.wm-dash { width: 14px; height: 5px; border-radius: 3px; background: var(--accent); }
+.brand-sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+@media (max-width: 860px) {
+  .brand { display: none; }
+}
+
+@media (max-height: 560px) and (min-width: 861px) {
+  .brand-sub { display: none; }
+}
+
+/* ---- Dataset ---- */
+.chip-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.chip { padding: 10px 0; font-weight: 600; font-size: 15px; min-width: 0; }
+.chip.active { color: var(--accent); }
+
+/* ---- Bus lines ---- */
+.line-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+
+/* ---- Results log ---- */
+.log { display: flex; flex-direction: column; gap: 8px; }
+.log-empty { font-size: 12px; color: var(--muted); padding: 10px 12px; border: 1px dashed var(--line); border-radius: 10px; }
+.log-entry {
+  padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel);
+  font-size: 12px; animation: fade-up .3s ease-out;
+}
+.log-head { display: flex; justify-content: space-between; color: var(--muted); margin-bottom: 6px; }
+.log-head strong { color: var(--text); font-weight: 600; }
+.log-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.log-table th { font-weight: 500; color: var(--muted); text-align: left; padding: 2px 0; }
+.log-table td { padding: 2px 0; }
+.log-table th:not(:first-child), .log-table td:not(:first-child) { text-align: right; }
+.log-ok { color: var(--ok); }
+.log-bad { color: var(--bad); }
