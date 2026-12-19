@@ -18,7 +18,7 @@ const algoCard = ({ id, name, sub }) => `
   </article>`;
 
 function resultHtml(r) {
-  if (r.sample) return '<div class="ans-meta">Sample mode · live Grover is not enabled on the backend yet</div>';
+  if (r.sample) return '<div class="ans-meta">Sample result · the backend did not run the circuit</div>';
   let meta;
   if (r.preview) meta = 'Preview · backend offline';
   else if (r.iterations != null) meta = `${r.iterations} iterations · ${pct(r.success_rate)} success`;

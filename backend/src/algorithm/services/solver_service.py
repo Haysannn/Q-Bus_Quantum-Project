@@ -156,26 +156,10 @@ class SolverService:
         )
 
     def run(self, preset_id: str, shots: int, seed: int) -> dict[str, Any]:
-        data = self._get_preset_data(preset_id)
-        # The endpoint is deliberately in sample mode until the live Grover task is ready.
-        # Keep counts valid and chart-ready, with a total equal to the requested shots.
-        counts = {pair: 0 for pair in data["valid_pairs"]}
-        counts["other"] = shots
-        return {
-            "preset": int(preset_id),
-            "method": "grover-ideal-aer",
-            "shots": shots,
-            "seed": seed,
-            "iterations": 2,
-            "counts": counts,
-            "valid_pairs": data["valid_pairs"],
-            "success_rate": 0.0,
-            "runtime_ms": 0,
-            "sample": True,
-        }
+        return self.run_live(preset_id, shots, seed)
 
     def run_live(self, preset_id: str, shots: int, seed: int) -> dict[str, Any]:
-        """Run the ideal simulator; available when sample mode is removed."""
+        """Run Grover on the ideal Aer simulator in a separate process."""
         data = self._get_preset_data(preset_id)
         marked_states = 2 * len(data["valid_pairs"])
         if marked_states:

@@ -120,7 +120,7 @@ Because the answer register is ordered, each valid pair is marked twice (`a+b` a
 - **See the answer:** view the bus lines that serve each place and the pairs that work, all checked against brute force.
 - **Compare:** press **VS** to run random search (in the browser) against Grover's search (from the backend) on the selected preset. The **Algorithms** drawer explains each method and lets you change the Grover shots (256, 1024, 2048) and the random search runs and seed.
 
-Random search runs in the browser. Grover runs through the backend `/presets/{id}/run` endpoint, which is in **sample mode** for now (it returns placeholder counts). The live simulator path (`SolverService.run_live`) is ready but not switched on. When the backend is offline, the site shows a preview from the CSV data.
+Random search runs in the browser. Grover runs live through the backend `/presets/{id}/run` endpoint: each press of **VS** simulates the circuit on the ideal `AerSimulator` with the optimal number of iterations and a new random seed, so the success rate varies slightly between runs. The noisy success rate is not run live; it comes from the saved notebook results in `results.json`. When the backend is offline, the site shows a preview from the CSV data.
 
 Link and screenshot coming soon.
 
@@ -228,7 +228,7 @@ uvicorn main:app --reload        # http://localhost:8000, docs at /docs
 | `/health`           | GET    | `{"status": "ok"}`                                                     |
 | `/presets`          | GET    | Every preset and its places                                            |
 | `/presets/{id}`     | GET    | Places, lines per place, valid pairs, saved results                    |
-| `/presets/{id}/run` | POST   | Grover counts and success rate. Body: `{"shots": 256 \| 1024 \| 2048}` |
+| `/presets/{id}/run` | POST   | Live Grover run on the ideal simulator: counts, iterations, success rate. Body: `{"shots": 256 \| 1024 \| 2048}`. Times out after 20 s |
 
 The API numbers presets `0`–`4` (`0`, `A`, `B`, `C`, `D`).
 
