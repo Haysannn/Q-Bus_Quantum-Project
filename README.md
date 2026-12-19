@@ -122,7 +122,16 @@ Because the answer register is ordered, each valid pair is marked twice (`a+b` a
 
 Random search runs in the browser. Grover runs live through the backend `/presets/{id}/run` endpoint: each press of **VS** simulates the circuit on the ideal `AerSimulator` with the optimal number of iterations and a new random seed, so the success rate varies slightly between runs. The noisy success rate is not run live; it comes from the saved notebook results in `results.json`. When the backend is offline, the site shows a preview from the CSV data.
 
-Link and screenshot coming soon.
+**Live site:** [q-bus-quantum-project.vercel.app](https://q-bus-quantum-project.vercel.app) · **API:** [q-bus-api.onrender.com/docs](https://q-bus-api.onrender.com/docs)
+
+The backend runs on Render's free plan, so the first request after a quiet period can take up to a minute while it wakes up, and each live Grover run takes a few seconds.
+
+![Q-Bus comparing random search and Grover's search on preset D](docs/screenshots/website-compare.png)
+
+<p>
+  <img src="docs/screenshots/website-algorithms.png" alt="Algorithms drawer with Grover's fixed configuration and shots setting" width="74%" />
+  <img src="docs/screenshots/website-mobile.png" alt="Q-Bus on a phone-sized screen" width="23%" />
+</p>
 
 ## Data
 
