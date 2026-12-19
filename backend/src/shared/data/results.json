@@ -1,9 +1,34 @@
 {
   "presets": {
-    "0": {},
-    "1": {},
-    "2": {},
-    "3": {},
-    "4": {}
+    "0": {
+      "brute_force_checks": 28,
+      "random_search_average_checks": 3.216,
+      "grover_ideal_success_rate": 1.0,
+      "grover_noisy_success_rate": 0.2490234375
+    },
+    "A": {
+      "brute_force_checks": 28,
+      "random_search_average_checks": 14.119,
+      "grover_ideal_success_rate": 0.9990234375,
+      "grover_noisy_success_rate": 0.02734375
+    },
+    "B": {
+      "brute_force_checks": 28,
+      "random_search_average_checks": 9.339,
+      "grover_ideal_success_rate": 0.970703125,
+      "grover_noisy_success_rate": 0.0625
+    },
+    "C": {
+      "brute_force_checks": 28,
+      "random_search_average_checks": 7.46,
+      "grover_ideal_success_rate": 1.0,
+      "grover_noisy_success_rate": 0.1015625
+    },
+    "D": {
+      "brute_force_checks": 28,
+      "random_search_average_checks": 9.613,
+      "grover_ideal_success_rate": 0.95703125,
+      "grover_noisy_success_rate": 0.072265625
+    }
   }
 }

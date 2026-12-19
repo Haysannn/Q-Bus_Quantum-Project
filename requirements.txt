@@ -36,6 +36,7 @@ python-dateutil==4.0.0
 pyzmq==27.3.0
 qiskit==2.6.3
 qiskit-aer==0.18.4
+qiskit-ibm-runtime
 rustworkx==0.18.1
 scipy==1.18.1
 shapely==2.2.0

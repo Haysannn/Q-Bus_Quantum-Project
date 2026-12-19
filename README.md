@@ -266,6 +266,7 @@ python -m pytest backend/src/tests
 | [`classical_search.ipynb`](notebooks/classical_search.ipynb)             | Brute force and random search                               |
 | [`algorithm/T3_oracle.ipynb`](notebooks/algorithm/T3_oracle.ipynb)       | Builds the oracle and checks all 64 inputs                  |
 | [`algorithm/T4_grover.ipynb`](notebooks/algorithm/T4_grover.ipynb)       | Runs 0–5 Grover iterations and plots success against theory |
+| [`algorithm/noise_experiment.ipynb`](notebooks/algorithm/noise_experiment.ipynb) | Compares ideal and FakeGuadalupeV2 runs at four transpilation levels |
 
 ## Results
 

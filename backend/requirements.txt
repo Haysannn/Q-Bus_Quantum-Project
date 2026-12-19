@@ -2,5 +2,6 @@ fastapi
 uvicorn
 qiskit
 qiskit-aer
+qiskit-ibm-runtime
 pandas
 numpy
