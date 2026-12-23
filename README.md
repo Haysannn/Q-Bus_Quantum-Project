@@ -342,6 +342,22 @@ Q-Bus_Quantum-Project/
 Quantum Computing course, Cambodia Academy of Digital Technology (CADT)<br>
 Lecturer: Ms. HENG Sovanmonynuth
 
+## Disclosure of AI Usage
+We used ChatGPT and Codex to assist with understanding research and technical concepts relevant to Q-Bus, including the Set Cover problem, Grover's search algorithm, and quantum circuits. AI tools also helped us organize literature review ideas, improve academic wording and grammar, and arrange references.
+
+Example prompts included:
+- "Please help me understand this paper."
+- "Explain the main ideas in simple words."
+- "Help summarize key findings."
+- "Map references ordering."
+- "Please help review my understanding and express it academically."
+
+We used the responses to clarify concepts, develop and organize our own ideas, and improve the presentation of this project.
+
+For code-related work, AI assistance was limited to explaining Qiskit and Qiskit Aer concepts, documenting the coverage and oracle workflows, suggesting tests, and improving notebook plots. We wrote the core code ourselves and reviewed, tested, and verified AI-assisted suggestions before using them.
+
+We are the sole creators of this work and take full responsibility for its content, as outlined in CADT policies.
+
 ## References
 
 - [Open Development Cambodia](https://opendevelopmentcambodia.net/), Phnom Penh bus-stop data, 2018.
